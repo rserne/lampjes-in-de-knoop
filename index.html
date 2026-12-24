@@ -17,7 +17,7 @@
 @font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:dark;--bg:#8f1226;--far:#7a0d1f;--near:#6a0a1a;--snow:#fff6f1;--ink:#4a0713;--gold:#ffd84a;
---tile:rgba(20,78,12,.24);--off:#5f7a54;--line:#0d2410;--a:#ffd84a;--b:#58c8ff}
+--tile:transparent;--off:#3d6b2c;--line:#17330f;--a:#ffd84a;--b:#58c8ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:#fff;font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;
@@ -71,15 +71,15 @@ main{flex:1;min-height:0;z-index:1;width:100%;max-width:760px;margin:0 auto;padd
 #board{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulation}
 .rot,.up{transition:transform .16s ease-out}
 .arm{fill:none;stroke-linecap:butt}
-.arm.o{stroke:var(--line);stroke-width:19}
-.arm.i{stroke:var(--off);stroke-width:11;transition:stroke .2s}
+.arm.o{stroke:var(--line);stroke-width:17}
+.arm.i{stroke:var(--off);stroke-width:10;transition:stroke .2s}
 .c.a .arm.i,.c.a .knob{stroke:var(--a)}.c.b .arm.i{stroke:var(--b)}
 .c.a .knob{fill:var(--a)}.c.b .knob{fill:var(--b)}
 .knob{fill:var(--off);stroke:none;transition:fill .2s}
 .c.s .arm.i{stroke:#fff;animation:flik .35s steps(2) infinite}
 .c.s .knob{fill:#fff}
 @keyframes flik{50%{stroke:#8a949a}}
-.bulb{stroke:var(--line);stroke-width:4;fill:color-mix(in srgb,var(--k) 42%,#0b3526);transition:fill .2s}
+.bulb{stroke:var(--line);stroke-width:4;fill:var(--d);transition:fill .2s}
 .lit .bulb{fill:var(--k)}
 .face{fill:none;stroke:#06281b;stroke-width:3.6;stroke-linecap:round}
 .face .wake{opacity:0}.lit .face .wake{opacity:1}.lit .face .slp{opacity:0}
@@ -87,7 +87,7 @@ main{flex:1;min-height:0;z-index:1;width:100%;max-width:760px;margin:0 auto;padd
 .won .glow{animation:twk 1.1s ease-in-out infinite alternate}
 @keyframes twk{from{opacity:.35}to{opacity:1}}
 .won .star{animation:pop 1.1s ease-in-out infinite alternate}
-@keyframes pop{to{transform:scale(1.18) rotate(8deg)}}
+@keyframes pop{from{transform:scale(1.2)}to{transform:scale(1.36) rotate(8deg)}}
 main{pointer-events:none}.hit{pointer-events:all;fill:transparent;cursor:pointer;outline:none}
 .hit:focus-visible{stroke:#fff;stroke-width:6}
 .ice .hit{cursor:default}
@@ -151,7 +151,7 @@ dialog ul{margin:0 0 16px;padding-left:20px}dialog li{margin-bottom:8px}
 {
 const $=i=>document.getElementById(i),board=$('board');
 /* ---------- puzzel maken ---------- */
-const VORM={XS:[1,3,5],S:[1,3,5,3,5],M:[1,3,5,3,5,7],L:[1,3,5,3,5,7,5,7],XL:[1,3,5,7,3,5,7,5,7]};
+const VORM={XS:[1,3,3,5],S:[1,3,3,5,5],M:[1,3,3,5,5,7],L:[1,3,3,5,5,7,7],XL:[1,3,3,5,5,7,5,7,7]};
 const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]]; // noord, oost, zuid, west
 const opp=b=>b<4?b*4:b/4, draai=(m,n)=>{for(n=((n%4)+4)%4;n--;)m=((m<<1)&15)|(m>>3);return m};
 const tel=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
@@ -212,36 +212,48 @@ const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
 /* ---------- tekenen ---------- */
 let G=null;
 const KL=['#ffd84a','#ff6b5e','#6fc8ff','#ff9ad5','#ff5a4e','#58c8ff'];
+const DOF=['#c98f1d','#b93440','#2b78ad','#b34c88','#b02a30','#22699e'];
 const STER='M0-52 14-18 50-15 22 8 31 43 0 24-31 43-22 8-50-15-14-18Z';
 const arm=(m,cl)=>{
   if(m===5)return`<path class="arm ${cl}" d="M0-50V50"/>`;if(m===10)return`<path class="arm ${cl}" d="M-50 0H50"/>`;
   const p={1:[0,-50],2:[50,0],4:[0,50],8:[-50,0]},b=[1,2,4,8].filter(q=>m&q);
   if(b.length===2)return`<path class="arm ${cl}" d="M${p[b[0]]}Q0 0 ${p[b[1]]}"/>`;
   return b.map(q=>`<path class="arm ${cl}" d="M0 0L${p[q]}"/>`).join('')};
-function tak(w,y){ // één laag takken met ronde lobben, in het midden iets lager zodat de boom rond lijkt
-  const b=w*50,Y=y*100,u=b+60,n=w+1,st=2*u/n,zak=x=>18*(1-(x/u)**2),f=v=>v.toFixed(1),x0=y?b-66:5,cx=y?b-30:26;
-  let d=`M${-x0} ${Y-84}Q0 ${Y-92} ${x0} ${Y-84}Q${cx} ${Y-10} ${u} ${Y+46}Q${u+5} ${Y+56} ${u-8} ${Y+58}`;
-  for(let i=0;i<n;i++){const p=i?u-i*st:u-8,q=i===n-1?-u+8:u-(i+1)*st,k=Math.max(zak(p),zak(q));
-    d+=`C${f(p-st*.12)} ${f(Y+82+k)} ${f(q+st*.12)} ${f(Y+82+k)} ${f(q)} ${f(Y+58+(i===n-1?0:zak(q)))}`}
-  return d+`Q${-u-5} ${Y+56} ${-u} ${Y+46}Q${-cx} ${Y-10} ${-x0} ${Y-84}Z`}
+function etages(){ // elke etage begint smal en waaiert uit
+  const r=G.p.rijen,T=[];let u=0;
+  for(let a=0,e;a<r.length;a=e+1){e=a;while(r[e+1]>r[e])e++;u=Math.max(r[e]*50+42,u+24);T.push({a,e,b:r[e]*50,w:r[a]*50,u})}
+  return T}
+function tak(t){ // één etage met ronde lobben, in het midden iets lager
+  const{b,w,u}=t,A=t.a*100,Y=t.e*100,n=2*Math.round(u/100)+1,st=2*u/n,f=v=>v.toFixed(1),zak=x=>24*(1-(x/u)**2);
+  const R=t.a?[[w-74,A-96],[w-2,A-4]]:[[4,-40],[34,2]];if(t.e>t.a)R.push([b-1,Y]);R.push([u,Y+48]);
+  let d=`M${-R[0][0]} ${R[0][1]}H${R[0][0]}`;
+  const boog=(p,q,i)=>`Q${f((p[0]+q[0])/2-5)} ${f((p[1]+q[1])/2+7)} ${q[0]} ${q[1]}`;
+  for(let i=1;i<R.length;i++)d+=boog(R[i-1],R[i]);
+  d+=`Q${u+8} ${Y+60} ${u-9} ${Y+63}`;
+  for(let k=0;k<n;k++){const p=k?u-k*st:u-9,q=k===n-1?9-u:u-(k+1)*st,z=Math.max(zak(p),zak(q));
+    d+=`C${f(p-st*.13)} ${f(Y+92+z)} ${f(q+st*.13)} ${f(Y+92+z)} ${f(q)} ${f(Y+63+(k===n-1?0:zak(q)))}`}
+  d+=`Q${-u-8} ${Y+60} ${-u} ${Y+48}`;
+  for(let i=R.length-1;i>0;i--)d+=`Q${f(5-(R[i-1][0]+R[i][0])/2)} ${f((R[i-1][1]+R[i][1])/2+7)} ${-R[i-1][0]} ${R[i-1][1]}`;
+  return d+'Z'}
 function boom(){
-  const r=G.p.rijen,H=r.length,W=Math.max(...r),g=H*100-60,L=r.map(tak);let s='',clip='';
-  L.forEach((d,y)=>{clip+=`<clipPath id="k${y}"><path d="${d}"/></clipPath>`});
-  for(let y=H-1;y>=0;y--){const d=L[y],b=r[y]*50,Y=y*100;
-    s+=`<g clip-path="url(#kb)"><path d="${d}" transform="translate(0 15)" fill="#2f7a1c" opacity=".55"/></g><path d="${d}" fill="#4a9a25"/>
-    <g clip-path="url(#k${y})"><path d="${d}" transform="translate(0 -15)" fill="url(#den)" stroke="url(#den)" stroke-width="10"/></g>`;
-    if(r[y+1]>r[y]||y===H-1)s+=`<ellipse cx="${-b-4}" cy="${Y+20}" rx="7" ry="16" transform="rotate(48 ${-b-4} ${Y+20})" fill="#dff7a8" opacity=".85"/>`}
+  const T=etages(),H=G.p.rijen.length,W=Math.max(...G.p.rijen),g=H*100-60,L=T.map(tak);let s='',clip='';
+  L.forEach((d,i)=>{clip+=`<clipPath id="k${i}"><path d="${d}"/></clipPath>`});
+  for(let i=T.length-1;i>=0;i--){const d=L[i],t=T[i],A=t.a*100;
+    s+=`<g clip-path="url(#kb)"><path d="${d}" transform="translate(0 20)" fill="#3c8f22" opacity=".6"/></g><path d="${d}" fill="#4fa529"/>
+    <g clip-path="url(#k${i})"><path d="${d}" transform="translate(0 -17)" fill="url(#den)" stroke="url(#den)" stroke-width="12"/>
+    <path d="M${t.w*.45} ${A-120}Q${t.w*.6} ${A+20} ${t.u*.74} ${t.e*100+140}H${t.u+40}V${A-120}Z" fill="#3f9a22" opacity=".28"/></g>`;
+    s+=`<ellipse cx="${-t.b-8}" cy="${t.e*100+30}" rx="7" ry="15" transform="rotate(46 ${-t.b-8} ${t.e*100+30})" fill="#ecfcc4" opacity=".9"/>`}
   return`<defs>${clip}<clipPath id="kb">${L.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>
   <circle id="halo" cy="${H*50-40}" r="${Math.max(W,H)*72}" fill="url(#hal)"/>
   <g transform="scale(${G.p.duo?1:.62} 1)"><path d="M-34 ${g}H34L44 ${g+118}Q0 ${g+130}-44 ${g+118}Z" fill="#a9652f" stroke="#12260d" stroke-width="7" stroke-linejoin="round"/><path d="M12 ${g}H31L40 ${g+116}Q28 ${g+121} 15 ${g+122}Z" fill="#7d431c"/></g>
   <g fill="#12260d" stroke="#12260d" stroke-width="13" stroke-linejoin="round">${L.map(d=>`<path d="${d}"/>`).join('')}</g>`+s}
 function cadeau(x,k){const y=G.p.H*100,c=G.p.duo?['#e8362f','#2f8fd6'][k]:'#f0b51c',d=G.p.duo?['#b9211d','#1f6aa6'][k]:'#cf9408',v=G.p.duo&&k?'var(--b)':'var(--a)';
   return`<g transform="translate(${x*100} ${y})"><path d="M0-50V-12" class="arm o"/><path d="M0-50V-12" style="stroke:${v};stroke-width:11"/>
-  <path d="M0-8C-34-40-48-4 0-6C48-4 34-40 0-8Z" fill="#fff6f1" stroke="${d}" stroke-width="4"/>
+  <path d="M-46-6H46V16H40V66H-40V16H-46Z" fill="#12260d" stroke="#12260d" stroke-width="11" stroke-linejoin="round"/><path d="M0-8C-34-40-48-4 0-6C48-4 34-40 0-8Z" fill="#fff6f1" stroke="${d}" stroke-width="4"/>
   <rect x="-46" y="-6" width="92" height="22" rx="4" fill="${c}"/><rect x="-40" y="16" width="80" height="50" rx="3" fill="${c}"/><path d="M14 16H40V63a3 3 0 0 1-3 3H14Z" fill="${d}"/><rect x="-9" y="-6" width="18" height="72" fill="#fff6f1"/></g>`}
 function teken(){
-  const{p}=G,W=Math.max(...p.rijen);
-  board.setAttribute('viewBox',`${-W*50-60} -112 ${W*100+120} ${p.H*100+185}`);
+  const{p}=G,U=etages().pop().u+16;
+  board.setAttribute('viewBox',`${-U} -84 ${U*2} ${p.H*100+157}`);
   board.setAttribute('preserveAspectRatio','xMidYMax meet');
   board.style.setProperty('--a',p.duo?'#ff5a4e':'#ffd84a');
   let bg='',gl='',wi='',ys='',hi='';
@@ -250,21 +262,21 @@ function teken(){
     if(c.blad)gl+=`<circle ${t} class="glow" id="g${c.i}" r="${c.ster?110:78}" fill="url(#q${c.kleur})"/>`;
     let in_=arm(c.sol,'o')+arm(c.sol,'i');
     if(c.blad){const b=[4,8,1,2].indexOf(c.sol)*90;
-      if(c.ster)in_+=`<g class="up" id="u${c.i}" data-b="0"><g class="star"><path class="bulb" d="${STER}" stroke-linejoin="round"/>${gezicht(4)}</g></g>`;
+      if(c.ster)in_+=`<g class="up" id="u${c.i}" data-b="0"><g class="star" transform="scale(1.2)"><path class="bulb" d="${STER}" stroke-linejoin="round"/>${gezicht(4)}</g></g>`;
       else in_+=`<g transform="rotate(${b})"><rect x="-13" y="10" width="26" height="20" rx="4" fill="#d9c9a3" stroke="#062a1d" stroke-width="4"/>
         ${c.kleur===5?'<path class="bulb" d="M0-46C14-28 27-16 27-2C27 12 14 17 0 17S-27 12-27-2C-27-16-14-28 0-46Z"/>':'<circle class="bulb" cy="-9" r="27"/>'}
         <g transform="translate(0 -7)"><g class="up" id="u${c.i}" data-b="${b}">${gezicht(0)}${c.kleur===5?'':'<path class="shine" d="M-17-8Q-15-17-7-20"/>'}</g></g></g>`}
     else if(tel(c.sol)>2)in_+='<circle r="13" fill="#062a1d"/><circle class="knob" r="9"/>';
-    wi+=`<g ${t}><g id="w${c.i}"><g class="rot c" id="c${c.i}" style="--k:${k}">${in_}</g></g></g>`;
+    wi+=`<g ${t}><g id="w${c.i}"><g class="rot c" id="c${c.i}" style="--k:${k};--d:${DOF[c.kleur]}">${in_}</g></g></g>`;
     ys+=`<g ${t} id="m${c.i}"></g>`;
     hi+=`<g ${t} id="h${c.i}"><rect class="hit" data-i="${c.i}" x="-50" y="-50" width="100" height="100" rx="17" tabindex="0" role="button"/></g>`}
-  board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9edb4a"/><stop offset=".5" stop-color="#7cc737"/><stop offset="1" stop-color="#55a628"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
+  board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a5e24d"/><stop offset=".6" stop-color="#8ad43f"/><stop offset="1" stop-color="#6fc032"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
     +boom()+'<g clip-path="url(#kb)">'+bg+'</g>'+gl+p.bron.map(cadeau).join('')+wi+'<g clip-path="url(#kb)">'+ys+'</g>'+'<g id="los"></g>'+hi;
   for(const c of p.cel)merk(c);
   toonStand(true)}
 const gezicht=y=>`<g class="face" transform="translate(0 ${y})"><path class="slp" d="M-14-3q4 4 8 0M6-3q4 4 8 0M-3 9h6"/><g class="wake"><path d="M-10-4v2M10-4v2" stroke-width="6"/><path d="M-7 6q7 8 14 0"/></g></g>`;
 function merk(c){const v=G.vast[c.i],y=c.ijs||v===2,t=$('t'+c.i);
-  t?.setAttribute('fill',y?'#74bcd2':'var(--tile)');
+  t?.setAttribute('fill',y?'#bfeaf7':'var(--tile)');
   $('h'+c.i).classList.toggle('ice',!!y);
   $('m'+c.i).innerHTML=y?'<path d="M-44-34Q-40-48-22-46H22Q42-48 44-34Q34-30 28-38Q20-28 10-38Q-4-28-14-38Q-24-26-32-37Q-38-30-44-34Z" fill="#fff"/>':v?'<circle cx="35" cy="-35" r="8" fill="#fff" stroke="#062a1d" stroke-width="3"/>':''}
 /* ---------- stroom ---------- */
@@ -286,7 +298,7 @@ function toonStand(stil){
     e.setAttribute('class','rot c'+(k===1?' a':k===2?' b':k===3?' s':'')+(s.aan[c.i]?' lit':''));
     $('g'+c.i)?.classList.toggle('lit',s.aan[c.i]);
     $('h'+c.i).firstChild.setAttribute('aria-label',`Rij ${c.y+1}, ${c.ster?'ster':c.blad?'lampje':'snoer'}, ${s.aan[c.i]?'brandt':k?'stroom':'geen stroom'}${c.ijs||G.vast[c.i]===2?', bevroren':G.vast[c.i]?', vastgezet':''}`)}
-  const klaar=s.n===s.tot&&s.alles&&!s.los.length;$('halo').style.opacity=.12+.88*s.n/s.tot;
+  const klaar=s.n===s.tot&&s.alles&&!s.los.length;$('halo').style.opacity=.9*s.n/s.tot;
   $('los').innerHTML=s.n===s.tot&&!klaar?s.los.map(q=>`<circle class="loos" cx="${q[0]*100}" cy="${q[1]*100}" r="12"/>`).join(''):'';
   $('nL').textContent=s.n+' van '+s.tot;$('nT').textContent=G.beurten;$('nP').textContent=p.par;
   $('undo').disabled=!G.zet.length;$('hint').disabled=klaar;
@@ -308,13 +320,13 @@ function gewonnen(stil){
   if(!stil)[523,659,784,1047,1319].forEach((f,i)=>toon(f,.12*i,.6,.08))}
 /* ---------- spelen ---------- */
 const sleutel=()=>mode==='dag'?'D'+G.dag:'L'+level;
-const stand=()=>({s:sleutel(),rot:G.rot,vast:G.vast,beurten:G.beurten,hints:G.hints,zet:G.zet});
+const stand=()=>({v:2,s:sleutel(),rot:G.rot,vast:G.vast,beurten:G.beurten,hints:G.hints,zet:G.zet});
 function bewaar(){potjes[mode]=stand();schrijf('lampjes.potjes',potjes)}
 function laad(vers){
   const dag=vandaag(),s=mode==='dag'?'D'+dag:'L'+level,p=maak(s,...(mode==='dag'?dagVorm(dag):levelVorm(level)));
   G={p,dag,rot:p.cel.map(c=>c.start),vast:p.cel.map(()=>0),beurten:0,hints:0,zet:[],klaar:false};
   const o=potjes[mode];
-  if(!vers&&o?.s===s&&o.rot?.length===p.cel.length)Object.assign(G,{rot:[...o.rot],vast:[...o.vast],beurten:o.beurten,hints:o.hints,zet:[...o.zet]});
+  if(!vers&&o?.v===2&&o.s===s&&o.rot?.length===p.cel.length)Object.assign(G,{rot:[...o.rot],vast:[...o.vast],beurten:o.beurten,hints:o.hints,zet:[...o.zet]});
   kop();teken()}
 function kop(){
   $('tDag').setAttribute('aria-pressed',mode==='dag');$('tLev').setAttribute('aria-pressed',mode==='level');
