@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lampjes in de knoop</title>
-<meta name="versie" content="3">
+<meta name="versie" content="4">
 <meta name="description" content="Een kerstpuzzel voor één speler. Draai de stukjes snoer tot alle lampjes in de boom branden.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8f1226">
@@ -243,7 +243,7 @@ function etages(){ // elke etage begint smal en waaiert uit
   return T}
 function tak(t){ // één etage met ronde lobben, in het midden iets lager
   const{b,w,u}=t,A=t.a*100,Y=t.e*100,n=2*Math.round(u/100)+1,st=2*u/n,f=v=>v.toFixed(1),zak=x=>24*(1-(x/u)**2);
-  const R=t.a?[[w-74,A-96],[w-2,A-4]]:[[4,-40],[34,2]];if(t.e>t.a)R.push([b-1,Y]);R.push([u,Y+48]);
+  const R=t.a?[[w-74,A-96],[w-2,A-4]]:[[7,-66],[64,2]];if(t.e>t.a)R.push([b-1,Y]);R.push([u,Y+48]);
   let d=`M${-R[0][0]} ${R[0][1]}H${R[0][0]}`;
   const boog=(p,q,i)=>`Q${f((p[0]+q[0])/2-5)} ${f((p[1]+q[1])/2+7)} ${q[0]} ${q[1]}`;
   for(let i=1;i<R.length;i++)d+=boog(R[i-1],R[i]);
@@ -271,23 +271,24 @@ function cadeau(x,k){const y=G.p.H*100,c=G.p.duo?['#e8362f','#2f8fd6'][k]:'#f0b5
   <rect x="-46" y="-6" width="92" height="22" rx="4" fill="${c}"/><rect x="-40" y="16" width="80" height="50" rx="3" fill="${c}"/><path d="M14 16H40V63a3 3 0 0 1-3 3H14Z" fill="${d}"/><rect x="-9" y="-6" width="18" height="72" fill="#fff6f1"/></g>`}
 function teken(){
   const{p}=G,U=etages().pop().u+16;
-  board.setAttribute('viewBox',`${-U} -84 ${U*2} ${p.H*100+157}`);
+  board.setAttribute('viewBox',`${-U} -146 ${U*2} ${p.H*100+219}`);
   board.setAttribute('preserveAspectRatio','xMidYMax meet');
   board.style.setProperty('--a',p.duo?'#ff5a4e':'#ffd84a');
   let bg='',gl='',wi='',ys='',hi='';
   for(const c of p.cel){const t=`transform="translate(${c.x*100} ${c.y*100})"`,k=KL[c.kleur];
     if(!c.ster)bg+=`<g ${t}><rect id="t${c.i}" x="-47" y="-47" width="94" height="94" rx="17" fill="var(--tile)"/></g>`;
-    if(c.blad)gl+=`<circle ${t} class="glow" id="g${c.i}" r="${c.ster?110:78}" fill="url(#q${c.kleur})"/>`;
+    if(c.blad)gl+=`<circle ${t} class="glow" id="g${c.i}" cy="${c.ster?-72:0}" r="${c.ster?125:78}" fill="url(#q${c.kleur})"/>`;
     let in_=arm(c.sol,'o')+arm(c.sol,'i');
     if(c.blad){const b=[4,8,1,2].indexOf(c.sol)*90;
-      if(c.ster)in_+=`<g class="up" id="u${c.i}" data-b="0"><g class="star" transform="scale(1.2)"><path class="bulb" d="${STER}" stroke-linejoin="round"/>${gezicht(4)}</g></g>`;
+      if(c.ster){in_+='<circle r="17" fill="#f3e3bb" stroke="#17330f" stroke-width="5"/><circle class="knob" r="8"/>';
+        wi+=`<g ${t} id="ster" style="--k:${k};--d:${DOF[c.kleur]}"><path d="M-11-50H11V-8H-11Z" fill="#d9c9a3" stroke="#17330f" stroke-width="5"/><g transform="translate(0 -72)"><g class="star" transform="scale(1.2)"><path class="bulb" d="${STER}" stroke-linejoin="round"/>${gezicht(4)}</g></g></g>`}
       else in_+=`<g transform="rotate(${b})"><rect x="-13" y="10" width="26" height="20" rx="4" fill="#d9c9a3" stroke="#062a1d" stroke-width="4"/>
         ${c.kleur===5?'<path class="bulb" d="M0-46C14-28 27-16 27-2C27 12 14 17 0 17S-27 12-27-2C-27-16-14-28 0-46Z"/>':'<circle class="bulb" cy="-9" r="27"/>'}
         <g transform="translate(0 -7)"><g class="up" id="u${c.i}" data-b="${b}">${gezicht(0)}${c.kleur===5?'':'<path class="shine" d="M-17-8Q-15-17-7-20"/>'}</g></g></g>`}
     else if(tel(c.sol)>2)in_+='<circle r="13" fill="#062a1d"/><circle class="knob" r="9"/>';
     wi+=`<g ${t}><g id="w${c.i}"><g class="rot c" id="c${c.i}" style="--k:${k};--d:${DOF[c.kleur]}">${in_}</g></g></g>`;
     ys+=`<g ${t} id="m${c.i}"></g>`;
-    hi+=`<g ${t} id="h${c.i}"><rect class="hit" data-i="${c.i}" x="-50" y="-50" width="100" height="100" rx="17" tabindex="0" role="button"/></g>`}
+    hi+=`<g ${t} id="h${c.i}"><rect class="hit" data-i="${c.i}" x="-50" y="${c.ster?-134:-50}" width="100" height="${c.ster?184:100}" rx="17" tabindex="0" role="button"/></g>`}
   board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a5e24d"/><stop offset=".6" stop-color="#8ad43f"/><stop offset="1" stop-color="#6fc032"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
     +boom()+'<g clip-path="url(#kb)">'+bg+'</g>'+gl+p.bron.map(cadeau).join('')+wi+'<g clip-path="url(#kb)">'+ys+'</g>'+'<g id="los"></g>'+hi;
   for(const c of p.cel)merk(c);
@@ -314,7 +315,7 @@ function toonStand(stil){
   for(const c of p.cel){const e=$('c'+c.i),k=s.kl[c.i],a=G.rot[c.i]*90;
     e.style.transform=`rotate(${a}deg)`;const u=$('u'+c.i);if(u)u.style.transform=`rotate(${-a-u.dataset.b}deg)`;
     e.setAttribute('class','rot c'+(k===1?' a':k===2?' b':k===3?' s':'')+(s.aan[c.i]?' lit':''));
-    $('g'+c.i)?.classList.toggle('lit',s.aan[c.i]);
+    $('g'+c.i)?.classList.toggle('lit',s.aan[c.i]);if(c.ster)$('ster').classList.toggle('lit',s.aan[c.i]);
     $('h'+c.i).firstChild.setAttribute('aria-label',`Rij ${c.y+1}, ${c.ster?'ster':c.blad?'lampje':'snoer'}, ${s.aan[c.i]?'brandt':k?'stroom':'geen stroom'}${c.ijs||G.vast[c.i]===2?', bevroren':G.vast[c.i]?', vastgezet':''}`)}
   const klaar=s.n===s.tot&&s.alles&&!s.los.length;$('halo').style.opacity=.9*s.n/s.tot;
   $('los').innerHTML=s.n===s.tot&&!klaar?s.los.map(q=>`<circle class="loos" cx="${q[0]*100}" cy="${q[1]*100}" r="12"/>`).join(''):'';
