@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Lampjes in de knoop</title>
+<meta name="description" content="Een kerstpuzzel voor één speler. Draai de stukjes snoer tot alle lampjes in de boom branden.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8f1226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lampjes">
+<style>
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--bg:#8f1226;--far:#7a0d1f;--near:#6a0a1a;--snow:#fff6f1;--ink:#4a0713;--gold:#ffd84a;
+--tile:#1f7d5a;--off:#93c9b2;--line:#062a1d;--a:#ffd84a;--b:#b8f05a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:#fff;font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;
+display:flex;flex-direction:column;position:relative;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:800 16px/1 Nunito,system-ui,sans-serif;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.hit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#sky svg{position:absolute;left:0;bottom:100px;width:100%;height:52%}
+#sky i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:val linear infinite}
+@keyframes val{to{transform:translate(30px,105vh)}}
+header,nav,main,footer{position:relative}header,nav{z-index:2}
+header{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 8px 0 16px;width:100%;max-width:620px;margin:0 auto}
+h1{font:400 clamp(19px,6.1vw,34px)/1.1 "Lilita One",Nunito,sans-serif;margin:0;flex:1;white-space:nowrap}
+header button{width:44px;display:grid;place-items:center}
+header svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;align-items:center;gap:8px;padding:6px 16px 0;width:100%;max-width:620px;margin:0 auto}
+nav .tab{padding:0 clamp(11px,3.6vw,16px);flex:none;border-radius:22px;background:var(--near);white-space:nowrap}
+nav .tab[aria-pressed=true]{background:var(--snow);color:var(--ink)}
+#levels{display:flex;align-items:center;margin-left:auto;margin-right:-12px;white-space:nowrap}
+#levels button{width:clamp(34px,10vw,44px);font-size:24px}
+#streak{margin-left:auto;font-weight:800;text-align:right}
+</style>
+<div id="sky" aria-hidden="true">
+<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice">
+<g fill="#7a0d1f"><path d="M40 400 L40 340 L-30 340 L20 270 L-10 270 L40 190 L90 270 L60 270 L110 340 L50 340 V400Z"/><path d="M210 400 V350 H130 L190 260 H155 L215 150 L275 260 H240 L300 350 H222 V400Z"/><path d="M590 400 V350 H510 L570 270 H535 L596 170 L655 270 H622 L680 350 H602 V400Z"/><path d="M760 400 V340 H690 L740 250 H710 L765 140 L820 250 H790 L840 340 H772 V400Z"/></g>
+<g fill="#6a0a1a"><path d="M120 400 V370 H60 L105 310 H78 L125 235 L172 310 H146 L190 370 H131 V400Z"/><path d="M700 400 V375 H640 L684 315 H660 L705 240 L750 315 H726 L770 375 H711 V400Z"/></g>
+</svg>
+</div>
+<header>
+<h1>Lampjes in de knoop</h1>
+<button id="snd" aria-label="Geluid uitzetten"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="offx" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+<button id="help" aria-label="Uitleg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.5c-1 .6-1.5 1.1-1.5 2.1M12 17.2v.1"/></svg></button>
+</header>
+<nav>
+<button class="tab" id="tDag" aria-pressed="false">Dagpuzzel</button>
+<button class="tab" id="tLev" aria-pressed="true">Levels</button>
+<div id="levels"><button id="prev" aria-label="Vorig level">‹</button><b id="lvl">Level 1</b><button id="next" aria-label="Volgend level">›</button></div>
+<div id="streak" hidden></div>
+</nav>
+
+<style>
+main{flex:1;min-height:0;z-index:1;width:100%;max-width:760px;margin:0 auto;padding:4px 10px 0}
+#board{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulation}
+.rot,.up{transition:transform .16s ease-out}
+.arm{fill:none;stroke-linecap:butt}
+.arm.o{stroke:var(--line);stroke-width:19}
+.arm.i{stroke:var(--off);stroke-width:11;transition:stroke .2s}
+.c.a .arm.i,.c.a .knob{stroke:var(--a)}.c.b .arm.i{stroke:var(--b)}
+.c.a .knob{fill:var(--a)}.c.b .knob{fill:var(--b)}
+.knob{fill:var(--off);stroke:none;transition:fill .2s}
+.c.s .arm.i{stroke:#fff;animation:flik .35s steps(2) infinite}
+.c.s .knob{fill:#fff}
+@keyframes flik{50%{stroke:#8a949a}}
+.bulb{stroke:var(--line);stroke-width:4;fill:color-mix(in srgb,var(--k) 42%,#0b3526);transition:fill .2s}
+.lit .bulb{fill:var(--k)}
+.face{fill:none;stroke:#06281b;stroke-width:3.6;stroke-linecap:round}
+.face .wake{opacity:0}.lit .face .wake{opacity:1}.lit .face .slp{opacity:0}
+.glow{opacity:0;transition:opacity .25s}.glow.lit{opacity:.75}
+.won .glow{animation:twk 1.1s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.35}to{opacity:1}}
+.won .star{animation:pop 1.1s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.18) rotate(8deg)}}
+main{pointer-events:none}.hit{pointer-events:all;fill:transparent;cursor:pointer;outline:none}
+.hit:focus-visible{stroke:#fff;stroke-width:6}
+.ice .hit{cursor:default}
+#halo{transition:opacity .6s}
+.shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.28;transition:opacity .2s}.lit .shine{opacity:.8}
+.nee{animation:nee .25s}
+@keyframes nee{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.loos{fill:#ff8a3c;stroke:var(--line);stroke-width:3;animation:lo .5s ease-in-out infinite alternate}
+@keyframes lo{to{opacity:.35}}
+</style>
+<main><svg id="board" role="group" aria-label="Kerstboom met snoerstukjes"></svg></main>
+
+<style>
+footer{color:var(--ink);padding:40px 16px calc(14px + env(safe-area-inset-bottom)*.7);display:grid;margin-top:-34px}
+footer>svg{position:absolute;inset:0;width:100%;height:100%}
+footer>div{grid-area:1/1;position:relative;width:100%;max-width:560px;margin:0 auto}
+#tip{margin:0;min-height:46px;display:grid;place-items:center;text-align:center;line-height:1.3;font-weight:800}
+#tel{white-space:nowrap;display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 2px 8px}
+#tel b{font:400 20px/1 "Lilita One",Nunito,sans-serif}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btns button{background:#f3dcd6;border-radius:14px;min-height:48px}
+.go{background:var(--bg)!important;color:#fff;border-radius:14px;min-height:50px;width:100%}
+#win{text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+#win h2{font:400 28px/1.05 "Lilita One",Nunito,sans-serif;margin:0}
+#win p{margin:0;font-size:15px}
+#sterren svg{width:34px;height:34px;margin:0 2px;vertical-align:middle}
+.uit{visibility:hidden}
+@media(max-height:620px){footer{padding-bottom:calc(8px + env(safe-area-inset-bottom)*.7)}#tip{min-height:40px;font-size:15px}}
+</style>
+<footer>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16 C18 2 34 4 50 9 S84 20 100 6 V100 H0Z" fill="#fff6f1"/></svg>
+<div id="play">
+<p id="tip" aria-live="polite"></p>
+<div id="tel"><span><b id="nL">0</b> lampjes</span><span><b><span id="nT">0</span> van <span id="nP">0</span></b> beurten</span></div>
+<div class="btns"><button id="undo">Terug</button><button id="hint">Hint</button><button id="again">Opnieuw</button></div>
+</div>
+<div id="win" class="uit"><div id="sterren"></div><h2 id="wH">Alles brandt!</h2><p id="wP"></p><button class="go" id="wB">Volgend level</button></div>
+</footer>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--snow);color:var(--ink);padding:22px;max-width:420px;width:calc(100% - 32px);max-height:88%;overflow:auto}
+dialog::backdrop{background:rgba(50,4,14,.7)}
+dialog h2{font:400 28px/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 10px}
+dialog ul{margin:0 0 16px;padding-left:20px}dialog li{margin-bottom:8px}
+</style>
+<dialog id="uitleg" aria-labelledby="uH">
+<h2 id="uH" tabindex="-1" autofocus style="outline:0">Zo speel je</h2>
+<ul>
+<li>Tik op een stukje snoer om het een kwartslag te draaien.</li>
+<li>De stroom komt uit het cadeau onder de boom. Alles wat ermee verbonden is, licht op.</li>
+<li>Je wint als alles brandt en er nergens een los eindje overblijft.</li>
+<li>IJsblauwe stukjes zijn vastgevroren. Die liggen al goed.</li>
+<li>Zijn er twee cadeaus, dan wil elk lampje stroom in zijn eigen kleur. Ronde lampjes zijn rood, puntige zijn groen. Raken de snoeren elkaar, dan krijg je kortsluiting.</li>
+<li>Weet je iets zeker, houd het stukje dan even ingedrukt om het vast te zetten. Nog eens indrukken maakt het weer los.</li>
+<li>Onder de boom zie je hoeveel beurten je hebt gebruikt en wat het richtgetal is. Blijf je daar dicht bij, dan krijg je drie sterren. Elke hint kost een ster.</li>
+</ul>
+<button class="go" id="dicht">Spelen</button>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),board=$('board');
+/* ---------- puzzel maken ---------- */
+const VORM={XS:[1,3,5],S:[1,3,5,3,5],M:[1,3,5,3,5,7],L:[1,3,5,3,5,7,5,7],XL:[1,3,5,7,3,5,7,5,7]};
+const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]]; // noord, oost, zuid, west
+const opp=b=>b<4?b*4:b/4, draai=(m,n)=>{for(n=((n%4)+4)%4;n--;)m=((m<<1)&15)|(m>>3);return m};
+const tel=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
+const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function maak(seed,vorm,duo,ijs){
+  const R=rng(seed),rijen=VORM[vorm],H=rijen.length,kies=a=>a[R()*a.length|0];
+  for(;;){
+    const cel=[],op=new Map();
+    rijen.forEach((w,y)=>{for(let x=-(w-1)/2;x<=(w-1)/2;x++){const c={i:cel.length,x,y,sol:0,k:-1};cel.push(c);op.set(x+','+y,c)}});
+    const bron=duo?[-1,1]:[0],bereik=bron.map(()=>[]);
+    bron.forEach((x,k)=>{const c=op.get(x+','+(H-1));c.sol=4;c.k=k;bereik[k].push(c)});
+    let over=cel.length-bron.length,k=0,vast=0;
+    while(over&&vast<bron.length){
+      k=(k+1)%bron.length;
+      const kan=[];
+      for(const c of bereik[k])if(tel(c.sol)<3)for(const[dx,dy,b]of D){const n=op.get((c.x+dx)+','+(c.y+dy));if(n&&n.k<0)kan.push([c,n,b])}
+      if(!kan.length){vast++;continue}
+      vast=0;
+      const laatste=bereik[k][bereik[k].length-1],dicht=kan.filter(q=>q[0]===laatste);
+      const[c,n,b]=dicht.length&&R()<.55?kies(dicht):kies(kan);
+      c.sol|=b;n.sol=opp(b);n.k=k;bereik[k].push(n);over--;
+    }
+    if(over||(duo&&Math.min(...bereik.map(b=>b.length))<cel.length*.3))continue;
+    for(const c of cel){c.blad=tel(c.sol)===1;c.ster=c.y===0;c.kleur=c.ster?0:duo?c.k+4:R()*4|0;c.ijs=false}
+    const pot=cel.filter(c=>!c.ster);
+    for(let n=0;n<ijs;n++){const c=pot.splice(R()*pot.length|0,1)[0];c.ijs=true}
+    let par=0;
+    for(const c of cel){
+      const recht=c.sol===5||c.sol===10;
+      c.start=c.ijs||R()<.1?0:recht?1:1+(R()*3|0);
+      par+=recht?c.start%2:(4-c.start)%4;
+    }
+    return{cel,op,rijen,H,bron,duo,par};
+  }
+}
+/* ---------- levels en dagpuzzel ---------- */
+const levelVorm=n=>n===1?['XS',0,0]:n<4?['S',0,0]:n<7?['M',0,2]:n<10?['L',0,3]:n===10?['S',1,1]:n<13?['M',1,2]:n<16?['L',1,3]
+  :[['XL',0,2],['L',1,2],['XL',1,3]][(n-16)%3];
+const vandaag=(v=0)=>{const d=new Date();d.setDate(d.getDate()+v);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dagVorm=s=>{const[y,m,d]=s.split('-').map(Number);return[['XL',1,3],['S',0,0],['M',0,1],['M',1,2],['L',0,2],['L',1,3],['XL',0,3]][new Date(y,m-1,d).getDay()]};
+const TIPS={1:'Tik op het snoer en breng de stroom naar elk lampje.',2:'Houd een stukje ingedrukt om het vast te zetten.',
+  4:'Nieuw, bevroren stukjes. Die liggen al goed.',10:'Nieuw, twee stroomkringen. Rond is rood, puntig is groen.'};
+/* ---------- bewaren ---------- */
+const lees=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const schrijf=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let V=lees('lampjes.voortgang',null)||{};V={level:V.level||1,dagen:V.dagen||{},sterren:V.sterren||{}};
+let geluid=lees('lampjes.geluid',true),potjes=lees('lampjes.potjes',{}),mode='level',level=V.level;
+const bewaarV=()=>schrijf('lampjes.voortgang',V);
+const reeks=()=>{let n=0,i=V.dagen[vandaag()]?0:-1;while(V.dagen[vandaag(i)]){n++;i--}return n};
+/* ---------- geluid ---------- */
+let AC;
+function toon(f,t=0,d=.18,v=.09,type='triangle'){if(!geluid)return;try{
+  AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch{}}
+const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
+/* ---------- tekenen ---------- */
+let G=null;
+const KL=['#ffd84a','#ff6b5e','#6fc8ff','#ff9ad5','#ff5a4e','#b8f05a'];
+const STER='M0-52 14-18 50-15 22 8 31 43 0 24-31 43-22 8-50-15-14-18Z';
+const arm=(m,cl)=>{
+  if(m===5)return`<path class="arm ${cl}" d="M0-50V50"/>`;if(m===10)return`<path class="arm ${cl}" d="M-50 0H50"/>`;
+  const p={1:[0,-50],2:[50,0],4:[0,50],8:[-50,0]},b=[1,2,4,8].filter(q=>m&q);
+  if(b.length===2)return`<path class="arm ${cl}" d="M${p[b[0]]}Q0 0 ${p[b[1]]}"/>`;
+  return b.map(q=>`<path class="arm ${cl}" d="M0 0L${p[q]}"/>`).join('')};
+function lagen(){ // de boom bestaat uit etages, elk een gladde kegel met een golvende zoom
+  const r=G.p.rijen,uit=[];
+  for(let a=0,e;a<r.length;a=e+1){e=a;while(e+1<r.length&&r[e+1]>r[e])e++;
+    const b=r[e]*50,Y=e*100,R=[];
+    if(!a)R.push([9,-74]);else R.push([r[a]*50-60,a*100-90]);
+    for(let y=a?a:1;y<=e;y++)R.push([r[y]*50+10,y*100-50]);
+    const L=R.map(q=>[-q[0],q[1]]).reverse(),n=r[e],u=b+20,st=2*u/n;
+    let d='M'+R.map(q=>q.join(' ')).join('L')+`Q${b+30} ${Y+4} ${b+42} ${Y+30}Q${b+52} ${Y+60} ${u} ${Y+58}`;
+    for(let i=0;i<n;i++)d+=`Q${(u-(i+.5)*st).toFixed(1)} ${Y+88} ${(u-(i+1)*st).toFixed(1)} ${Y+58}`;
+    d+=`Q${-b-52} ${Y+60} ${-b-42} ${Y+30}Q${-b-30} ${Y+4} ${L[0].join(' ')}L`+L.slice(1).map(q=>q.join(' ')).join('L')+'Z';
+    uit.push(d)}
+  return uit}
+function boom(){
+  const H=G.p.rijen.length,W=Math.max(...G.p.rijen),g=H*100-60;
+  return`<circle id="halo" cy="${H*50-40}" r="${Math.max(W,H)*72}" fill="url(#hal)"/>
+  <path d="M-32 ${g}H32V${g+116}Q0 ${g+126}-32 ${g+116}Z" fill="#6b3a22"/><path d="M8 ${g}H32V${g+116}Q20 ${g+121} 8 ${g+122}Z" fill="#522b17"/>`
+  +lagen().reverse().map(d=>`<path d="${d}" transform="translate(0 13)" fill="#07402c" stroke="#07402c" stroke-width="14" stroke-linejoin="round"/><path d="${d}" fill="url(#den)" stroke="url(#den)" stroke-width="14" stroke-linejoin="round"/>`).join('')}
+function sneeuw(){ // zachte sneeuwkussens op de onderste helling van elke etage
+  const r=G.p.rijen;let s='';
+  r.forEach((w,y)=>{if(!y||w<=r[y-1]||r[y+1]>w)return;
+    const x0=r[y-1]*50+10,x1=w*50+10,y1=y*100-50;
+    for(const q of[-1,1]){const P=(t,i=0)=>[(q*(x0+(x1-x0)*t-i*.4)).toFixed(0),(y1-100*(1-t)+i).toFixed(0)],bol=(t,i,R)=>{const[x,v]=P(t,i);return`<circle cx="${x}" cy="${v}" r="${R}" stroke="none"/>`};
+      s+=`<path d="M${P(.3).join(' ')}L${P(1.12).join(' ')}" stroke-width="22"/>`+bol(.5,7,14)+bol(.76,10,18)+bol(1.04,9,16)}});
+  return`<g fill="#fff" stroke="#fff" stroke-linecap="round">${s}</g>`}
+function cadeau(x,k){const y=G.p.H*100,c=G.p.duo?['#e8362f','#5f9e1f'][k]:'#f0b51c',d=G.p.duo?['#b9211d','#47790f'][k]:'#cf9408',v=G.p.duo&&k?'var(--b)':'var(--a)';
+  return`<g transform="translate(${x*100} ${y})"><path d="M0-50V-12" class="arm o"/><path d="M0-50V-12" style="stroke:${v};stroke-width:11"/>
+  <path d="M0-8C-34-40-48-4 0-6C48-4 34-40 0-8Z" fill="#fff6f1" stroke="${d}" stroke-width="4"/>
+  <rect x="-46" y="-6" width="92" height="22" rx="4" fill="${c}"/><rect x="-40" y="16" width="80" height="50" rx="3" fill="${c}"/><path d="M14 16H40V63a3 3 0 0 1-3 3H14Z" fill="${d}"/><rect x="-9" y="-6" width="18" height="72" fill="#fff6f1"/></g>`}
+function teken(){
+  const{p}=G,W=Math.max(...p.rijen);
+  board.setAttribute('viewBox',`${-W*50-48} -112 ${W*100+96} ${p.H*100+185}`);
+  board.setAttribute('preserveAspectRatio','xMidYMax meet');
+  board.style.setProperty('--a',p.duo?'#ff5a4e':'#ffd84a');
+  let bg='',gl='',wi='',ys='',hi='';
+  for(const c of p.cel){const t=`transform="translate(${c.x*100} ${c.y*100})"`,k=KL[c.kleur];
+    if(!c.ster)bg+=`<g ${t}><rect id="t${c.i}" x="-47" y="-47" width="94" height="94" rx="17" fill="var(--tile)"/></g>`;
+    if(c.blad)gl+=`<circle ${t} class="glow" id="g${c.i}" r="${c.ster?110:78}" fill="url(#q${c.kleur})"/>`;
+    let in_=arm(c.sol,'o')+arm(c.sol,'i');
+    if(c.blad){const b=[4,8,1,2].indexOf(c.sol)*90;
+      if(c.ster)in_+=`<g class="up" id="u${c.i}" data-b="0"><g class="star"><path class="bulb" d="${STER}" stroke-linejoin="round"/>${gezicht(4)}</g></g>`;
+      else in_+=`<g transform="rotate(${b})"><rect x="-13" y="10" width="26" height="20" rx="4" fill="#d9c9a3" stroke="#062a1d" stroke-width="4"/>
+        ${c.kleur===5?'<path class="bulb" d="M0-46C14-28 27-16 27-2C27 12 14 17 0 17S-27 12-27-2C-27-16-14-28 0-46Z"/>':'<circle class="bulb" cy="-9" r="27"/>'}
+        <g transform="translate(0 -7)"><g class="up" id="u${c.i}" data-b="${b}">${gezicht(0)}${c.kleur===5?'':'<path class="shine" d="M-17-8Q-15-17-7-20"/>'}</g></g></g>`}
+    else if(tel(c.sol)>2)in_+='<circle r="13" fill="#062a1d"/><circle class="knob" r="9"/>';
+    wi+=`<g ${t}><g id="w${c.i}"><g class="rot c" id="c${c.i}" style="--k:${k}">${in_}</g></g></g>`;
+    ys+=`<g ${t} id="m${c.i}"></g>`;
+    hi+=`<g ${t} id="h${c.i}"><rect class="hit" data-i="${c.i}" x="-50" y="-50" width="100" height="100" rx="17" tabindex="0" role="button"/></g>`}
+  board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17694b"/><stop offset="1" stop-color="#0e573d"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
+    +boom()+bg+gl+sneeuw()+p.bron.map(cadeau).join('')+wi+ys+'<g id="los"></g>'+hi;
+  for(const c of p.cel)merk(c);
+  toonStand(true)}
+const gezicht=y=>`<g class="face" transform="translate(0 ${y})"><path class="slp" d="M-14-3q4 4 8 0M6-3q4 4 8 0M-3 9h6"/><g class="wake"><path d="M-10-4v2M10-4v2" stroke-width="6"/><path d="M-7 6q7 8 14 0"/></g></g>`;
+function merk(c){const v=G.vast[c.i],y=c.ijs||v===2,t=$('t'+c.i);
+  t?.setAttribute('fill',y?'#74bcd2':'var(--tile)');
+  $('h'+c.i).classList.toggle('ice',!!y);
+  $('m'+c.i).innerHTML=y?'<path d="M-44-34Q-40-48-22-46H22Q42-48 44-34Q34-30 28-38Q20-28 10-38Q-4-28-14-38Q-24-26-32-37Q-38-30-44-34Z" fill="#fff"/>':v?'<circle cx="35" cy="-35" r="8" fill="#fff" stroke="#062a1d" stroke-width="3"/>':''}
+/* ---------- stroom ---------- */
+function stroom(){
+  const{p,rot}=G,m=p.cel.map(c=>draai(c.sol,rot[c.i])),kl=p.cel.map(()=>0),los=[];
+  p.bron.forEach((x,k)=>{const s=p.op.get(x+','+(p.H-1));if(!(m[s.i]&4)){los.push([x,p.H-.5]);return}
+    const rij=[s];kl[s.i]|=1<<k;
+    while(rij.length){const c=rij.pop();for(const[dx,dy,b]of D){if(!(m[c.i]&b))continue;const n=p.op.get((c.x+dx)+','+(c.y+dy));
+      if(n&&m[n.i]&opp(b)&&!(kl[n.i]&1<<k)){kl[n.i]|=1<<k;rij.push(n)}}}});
+  for(const c of p.cel)for(const[dx,dy,b]of D)if(m[c.i]&b){
+    if(b===4&&c.y===p.H-1&&p.bron.includes(c.x))continue;
+    const n=p.op.get((c.x+dx)+','+(c.y+dy));if(!n||!(m[n.i]&opp(b)))los.push([c.x+dx*.42,c.y+dy*.42])}
+  const aan=p.cel.map((c,i)=>c.blad&&(p.duo?(c.ster?kl[i]===1||kl[i]===2:kl[i]===1<<c.k):kl[i]===1));
+  return{kl,aan,los,kort:kl.includes(3),n:aan.filter(Boolean).length,tot:p.cel.filter(c=>c.blad).length,alles:kl.every(k=>k===1||k===2)}}
+function toonStand(stil){
+  const s=stroom(),{p}=G,vorig=G.n||0;G.n=s.n;
+  for(const c of p.cel){const e=$('c'+c.i),k=s.kl[c.i],a=G.rot[c.i]*90;
+    e.style.transform=`rotate(${a}deg)`;const u=$('u'+c.i);if(u)u.style.transform=`rotate(${-a-u.dataset.b}deg)`;
+    e.setAttribute('class','rot c'+(k===1?' a':k===2?' b':k===3?' s':'')+(s.aan[c.i]?' lit':''));
+    $('g'+c.i)?.classList.toggle('lit',s.aan[c.i]);
+    $('h'+c.i).firstChild.setAttribute('aria-label',`Rij ${c.y+1}, ${c.ster?'ster':c.blad?'lampje':'snoer'}, ${s.aan[c.i]?'brandt':k?'stroom':'geen stroom'}${c.ijs||G.vast[c.i]===2?', bevroren':G.vast[c.i]?', vastgezet':''}`)}
+  const klaar=s.n===s.tot&&s.alles&&!s.los.length;$('halo').style.opacity=.12+.88*s.n/s.tot;
+  $('los').innerHTML=s.n===s.tot&&!klaar?s.los.map(q=>`<circle class="loos" cx="${q[0]*100}" cy="${q[1]*100}" r="12"/>`).join(''):'';
+  $('nL').textContent=s.n+' van '+s.tot;$('nT').textContent=G.beurten;$('nP').textContent=p.par;
+  $('undo').disabled=!G.zet.length;$('hint').disabled=klaar;
+  $('tip').textContent=s.kort?'Kortsluiting! Rood raakt groen.':s.n===s.tot?'Alle lampjes branden, maar er is nog een los eindje.':!G.beurten&&mode==='level'?TIPS[level]||'':G.melding||'';
+  if(!stil&&s.kort&&!G.kort)toon(110,0,.25,.07,'sawtooth');
+  else if(!stil&&s.n>vorig&&!klaar)toon(PENTA[Math.min(s.n-1,9)],.05,.4,.08);
+  G.kort=s.kort;
+  if(klaar&&!G.klaar){G.klaar=true;gewonnen(stil)}
+  board.classList.toggle('won',klaar);$('win').classList.toggle('uit',!klaar);$('play').classList.toggle('uit',klaar)}
+function gewonnen(stil){
+  const{p}=G,b=G.beurten,st=Math.max(1,(b<=Math.ceil(p.par*1.25)?3:b<=p.par*2?2:1)-G.hints);
+  if(mode==='dag')V.dagen[G.dag]=Math.max(V.dagen[G.dag]||0,st);
+  else{V.sterren[level]=Math.max(V.sterren[level]||0,st);V.level=Math.max(V.level,level+1)}
+  bewaarV();kop();
+  $('sterren').innerHTML=[0,1,2].map(i=>`<svg viewBox="-56 -56 112 112" aria-hidden="true"><path d="${STER}" fill="${i<st?'#f0b51c':'#ecd3cc'}"/></svg>`).join('');
+  const r=reeks();
+  $('wP').textContent=`${b} keer gedraaid, het richtgetal was ${p.par}.`+(mode==='dag'?r>1?` Je reeks staat op ${r} dagen.`:' Morgen hangt er een nieuwe boom.':'');
+  $('wB').textContent=mode==='dag'?'Verder met de levels':'Volgend level';
+  if(!stil)[523,659,784,1047,1319].forEach((f,i)=>toon(f,.12*i,.6,.08))}
+/* ---------- spelen ---------- */
+const sleutel=()=>mode==='dag'?'D'+G.dag:'L'+level;
+const stand=()=>({s:sleutel(),rot:G.rot,vast:G.vast,beurten:G.beurten,hints:G.hints,zet:G.zet});
+function bewaar(){potjes[mode]=stand();schrijf('lampjes.potjes',potjes)}
+function laad(vers){
+  const dag=vandaag(),s=mode==='dag'?'D'+dag:'L'+level,p=maak(s,...(mode==='dag'?dagVorm(dag):levelVorm(level)));
+  G={p,dag,rot:p.cel.map(c=>c.start),vast:p.cel.map(()=>0),beurten:0,hints:0,zet:[],klaar:false};
+  const o=potjes[mode];
+  if(!vers&&o?.s===s&&o.rot?.length===p.cel.length)Object.assign(G,{rot:[...o.rot],vast:[...o.vast],beurten:o.beurten,hints:o.hints,zet:[...o.zet]});
+  kop();teken()}
+function kop(){
+  $('tDag').setAttribute('aria-pressed',mode==='dag');$('tLev').setAttribute('aria-pressed',mode==='level');
+  $('levels').hidden=mode==='dag';$('streak').hidden=mode!=='dag';
+  $('lvl').textContent='Level '+level;$('prev').disabled=level<2;$('next').disabled=level>=V.level;
+  const r=reeks();$('streak').textContent=r?`Reeks van ${r} ${r===1?'dag':'dagen'}`:'Begin je reeks'}
+function schud(i){const e=$('w'+i);e.classList.remove('nee');void e.getBoundingClientRect();e.classList.add('nee')}
+function tik(i){if(G.klaar)return;const c=G.p.cel[i];
+  if(c.ijs||G.vast[i]){G.melding=c.ijs||G.vast[i]===2?'Dit stukje is bevroren en ligt al goed.':'Dit stukje zit vast. Houd het ingedrukt om het los te maken.';schud(i);toonStand(true);return}
+  G.melding='';G.rot[i]++;G.beurten++;G.zet.push(i);toon(320+(G.rot[i]%4)*30,0,.05,.05);toonStand();bewaar()}
+function pin(i){if(G.klaar)return;const c=G.p.cel[i];if(c.ijs||G.vast[i]===2){schud(i);return}
+  G.vast[i]=G.vast[i]?0:1;merk(c);toon(G.vast[i]?700:500,0,.08,.05);toonStand(true);bewaar()}
+let hou=null;
+board.addEventListener('pointerdown',e=>{const i=e.target.dataset?.i;if(i===undefined||e.button)return;clearTimeout(hou?.t);
+  hou={i:+i,id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const h=hou;hou=null;if(h)pin(h.i)},430)}});
+addEventListener('pointerup',e=>{if(!hou||hou.id!==e.pointerId)return;const h=hou;hou=null;clearTimeout(h.t);
+  if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<24)tik(h.i)});
+addEventListener('pointercancel',()=>{clearTimeout(hou?.t);hou=null});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('keydown',e=>{const i=e.target.dataset?.i;if(i===undefined)return;const c=G.p.cel[i];
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();e.shiftKey?pin(+i):tik(+i);return}
+  const d={ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1],ArrowLeft:[-1,0]}[e.key];if(!d)return;e.preventDefault();
+  const n=G.p.op.get((c.x+d[0])+','+(c.y+d[1]));if(n)$('h'+n.i).firstChild.focus()});
+$('undo').onclick=()=>{const i=G.zet.pop();if(i===undefined)return;G.rot[i]--;G.beurten--;G.melding='';toon(260,0,.05,.05);toonStand(true);bewaar()};
+$('hint').onclick=()=>{const recht=c=>c.sol===5||c.sol===10,fout=G.p.cel.filter(c=>!c.ijs&&G.vast[c.i]!==2&&G.rot[c.i]%(recht(c)?2:4));
+  if(!fout.length){G.melding='Alles ligt al goed.';toonStand(true);return}
+  const s=stroom(),rand=fout.filter(c=>D.some(([dx,dy])=>{const n=G.p.op.get((c.x+dx)+','+(c.y+dy));return n&&s.kl[n.i]}))
+    ,c=(rand.length?rand:fout)[0];
+  while(G.rot[c.i]%(recht(c)?2:4))G.rot[c.i]++;
+  G.vast[c.i]=2;G.hints++;G.zet=G.zet.filter(i=>i!==c.i);G.melding='Dit bevroren stukje ligt nu goed.';merk(c);toonStand();bewaar()};
+$('again').onclick=()=>{laad(true);bewaar()};
+$('wB').onclick=()=>{if(mode==='dag'){mode='level';level=V.level;laad()}else{level++;laad(true);bewaar()}};
+$('prev').onclick=()=>{level--;laad()};$('next').onclick=()=>{level++;laad()};
+$('tDag').onclick=()=>{mode='dag';laad()};$('tLev').onclick=()=>{mode='level';laad()};
+$('help').onclick=()=>{$('uitleg').showModal();$('uitleg').scrollTop=0};$('dicht').onclick=()=>$('uitleg').close();
+const snd=()=>{const q=$('snd');q.querySelector('.on').style.display=geluid?'':'none';q.querySelector('.offx').style.display=geluid?'none':'';q.setAttribute('aria-label',geluid?'Geluid uitzetten':'Geluid aanzetten')};
+$('snd').onclick=()=>{geluid=!geluid;schrijf('lampjes.geluid',geluid);snd();toon(784,0,.2)};snd();
+$('sky').insertAdjacentHTML('beforeend',Array.from({length:26},(_,i)=>{const s=3+i%4*1.6,d=9+i*7%11;return`<i style="left:${i*37%100}%;width:${s}px;height:${s}px;opacity:${.35+i%3*.2};animation-duration:${d}s;animation-delay:-${i*1.7%d}s"></i>`}).join(''));
+/* ---------- starten ---------- */
+if(potjes.level?.s){const n=+potjes.level.s.slice(1);if(n>0&&n<=V.level)level=n}
+laad();
+// na middernacht hangt er een nieuwe dagpuzzel klaar
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='dag'&&G.dag!==vandaag()&&(G.klaar||!G.beurten))laad()});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
