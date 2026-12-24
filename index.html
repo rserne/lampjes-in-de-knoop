@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Lampjes in de knoop</title>
+<meta name="versie" content="2">
 <meta name="description" content="Een kerstpuzzel voor één speler. Draai de stukjes snoer tot alle lampjes in de boom branden.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8f1226">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/kerstboom-192.png">
+<link rel="apple-touch-icon" href="icons/kerstboom-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -133,6 +134,14 @@ dialog::backdrop{background:rgba(50,4,14,.7)}
 dialog h2{font:400 28px/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 10px}
 dialog ul{margin:0 0 16px;padding-left:20px}dialog li{margin-bottom:8px}
 </style>
+<style>
+#nieuw{position:absolute;z-index:5;left:16px;right:16px;top:calc(112px + env(safe-area-inset-top));max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;
+padding:10px 10px 10px 18px;border-radius:18px;background:var(--snow);color:var(--ink);box-shadow:0 6px 0 rgba(74,7,19,.45);font-weight:800;line-height:1.25}
+#nieuw span{flex:1}
+#nieuw button{background:var(--bg);color:#fff;border-radius:12px;padding:0 18px}
+#versie{margin:12px 0 0;text-align:center;font-size:14px}
+</style>
+<div id="nieuw" role="status" hidden><span>Er is een nieuwe versie.</span><button id="bij">Bijwerken</button></div>
 <dialog id="uitleg" aria-labelledby="uH">
 <h2 id="uH" tabindex="-1" autofocus style="outline:0">Zo speel je</h2>
 <ul>
@@ -145,6 +154,7 @@ dialog ul{margin:0 0 16px;padding-left:20px}dialog li{margin-bottom:8px}
 <li>Onder de boom zie je hoeveel beurten je hebt gebruikt en wat het richtgetal is. Blijf je daar dicht bij, dan krijg je drie sterren. Elke hint kost een ster.</li>
 </ul>
 <button class="go" id="dicht">Spelen</button>
+<p id="versie"></p>
 </dialog>
 
 <script>
@@ -371,7 +381,24 @@ laad();
 // na middernacht hangt er een nieuwe dagpuzzel klaar
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='dag'&&G.dag!==vandaag()&&(G.klaar||!G.beurten))laad()});
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- bijwerken ---------- */
+const VERSIE=document.querySelector('meta[name=versie]').content;$('versie').textContent='Versie '+VERSIE;
+const sw=navigator.serviceWorker;
+if(sw){
+  let wacht=null,herlaad=false,laatst=0;
+  const vraag=w=>new Promise(ok=>{const k=new MessageChannel();k.port1.onmessage=e=>ok(e.data);w.postMessage('versie',[k.port2]);setTimeout(ok,2000)});
+  // Heeft deze pagina de nieuwe versie al, dan mag de wachtende worker stil aan de slag. Anders komt de melding.
+  const klaar=async w=>{if(await vraag(w)===VERSIE){w.postMessage('neem over');return}wacht=w;$('nieuw').hidden=false};
+  $('bij').onclick=()=>{$('bij').disabled=true;$('bij').textContent='Bezig';herlaad=true;wacht.postMessage('neem over');setTimeout(()=>location.reload(),4000)};
+  sw.addEventListener('controllerchange',()=>{if(herlaad)location.reload()});
+  sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const volg=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'&&sw.controller)klaar(w)});
+    if(reg.waiting&&sw.controller)klaar(reg.waiting);
+    volg(reg.installing);reg.addEventListener('updatefound',()=>volg(reg.installing));
+    const kijk=()=>{if(document.hidden||Date.now()-laatst<15000)return;laatst=Date.now();reg.update().catch(()=>{})};
+    kijk();document.addEventListener('visibilitychange',kijk);addEventListener('pageshow',kijk);addEventListener('online',kijk);setInterval(kijk,600000);
+  }).catch(()=>{});
+}
 }
 </script>
 </body>

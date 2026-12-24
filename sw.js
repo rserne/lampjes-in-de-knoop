@@ -1,11 +1,20 @@
-// Verhoog het versienummer bij wijzigingen aan lettertypen, iconen of het manifest.
-const CACHE = 'lampjes-v1';
-const BESTANDEN = ['./', 'manifest.webmanifest', 'fonts/lilita-one.woff2', 'fonts/nunito.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+// Bij elke nieuwe versie ophogen, hier en in <meta name="versie"> in index.html.
+// De app op de telefoon ziet daaraan dat er een update is.
+const VERSIE = '2';
+const CACHE = 'lampjes-v' + VERSIE;
+const BESTANDEN = ['manifest.webmanifest', 'fonts/lilita-one.woff2', 'fonts/nunito.woff2',
+  'icons/kerstboom-180.png', 'icons/kerstboom-192.png', 'icons/kerstboom-512.png'];
+const vers = url => new Request(url, { cache: 'reload' });
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BESTANDEN)).then(() => self.skipWaiting()));
-});
+async function installeer() {
+  const pagina = await fetch(vers('./'));
+  // Loopt de pagina nog achter op dit bestand, dan mislukt de installatie en volgt later een nieuwe poging.
+  if (!pagina.ok || !(await pagina.clone().text()).includes(`name="versie" content="${VERSIE}"`)) throw new Error('pagina loopt achter');
+  const c = await caches.open(CACHE);
+  await c.addAll(BESTANDEN.map(vers));
+  await c.put('./', pagina);
+}
+self.addEventListener('install', e => e.waitUntil(installeer()));
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -13,21 +22,15 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// De pagina komt van het net als dat binnen drie seconden lukt, anders uit de cache.
-async function pagina(req) {
-  const c = await caches.open(CACHE);
-  try {
-    const r = await fetch(req, { signal: AbortSignal.timeout(3000) });
-    if (r.ok) await c.put('./', r.clone());
-    return r;
-  } catch {
-    return (await c.match('./')) || Response.error();
-  }
-}
+self.addEventListener('message', e => {
+  if (e.data === 'versie') e.ports[0].postMessage(VERSIE);
+  if (e.data === 'neem over') self.skipWaiting();
+});
 
+// Alles komt uit de cache, zodat de app direct opent en ook zonder internet werkt.
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  if (request.mode === 'navigate') e.respondWith(pagina(request));
-  else e.respondWith(caches.open(CACHE).then(c => c.match(request)).then(r => r || fetch(request)));
+  const sleutel = request.mode === 'navigate' ? './' : request;
+  e.respondWith(caches.open(CACHE).then(c => c.match(sleutel)).then(r => r || fetch(request)));
 });
