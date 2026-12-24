@@ -17,7 +17,7 @@
 @font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:dark;--bg:#8f1226;--far:#7a0d1f;--near:#6a0a1a;--snow:#fff6f1;--ink:#4a0713;--gold:#ffd84a;
---tile:#1f7d5a;--off:#93c9b2;--line:#062a1d;--a:#ffd84a;--b:#b8f05a}
+--tile:rgba(20,78,12,.24);--off:#5f7a54;--line:#0d2410;--a:#ffd84a;--b:#58c8ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:#fff;font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;
@@ -140,7 +140,7 @@ dialog ul{margin:0 0 16px;padding-left:20px}dialog li{margin-bottom:8px}
 <li>De stroom komt uit het cadeau onder de boom. Alles wat ermee verbonden is, licht op.</li>
 <li>Je wint als alles brandt en er nergens een los eindje overblijft.</li>
 <li>IJsblauwe stukjes zijn vastgevroren. Die liggen al goed.</li>
-<li>Zijn er twee cadeaus, dan wil elk lampje stroom in zijn eigen kleur. Ronde lampjes zijn rood, puntige zijn groen. Raken de snoeren elkaar, dan krijg je kortsluiting.</li>
+<li>Zijn er twee cadeaus, dan wil elk lampje stroom in zijn eigen kleur. Ronde lampjes zijn rood, puntige zijn blauw. Raken de snoeren elkaar, dan krijg je kortsluiting.</li>
 <li>Weet je iets zeker, houd het stukje dan even ingedrukt om het vast te zetten. Nog eens indrukken maakt het weer los.</li>
 <li>Onder de boom zie je hoeveel beurten je hebt gebruikt en wat het richtgetal is. Blijf je daar dicht bij, dan krijg je drie sterren. Elke hint kost een ster.</li>
 </ul>
@@ -194,7 +194,7 @@ const levelVorm=n=>n===1?['XS',0,0]:n<4?['S',0,0]:n<7?['M',0,2]:n<10?['L',0,3]:n
 const vandaag=(v=0)=>{const d=new Date();d.setDate(d.getDate()+v);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dagVorm=s=>{const[y,m,d]=s.split('-').map(Number);return[['XL',1,3],['S',0,0],['M',0,1],['M',1,2],['L',0,2],['L',1,3],['XL',0,3]][new Date(y,m-1,d).getDay()]};
 const TIPS={1:'Tik op het snoer en breng de stroom naar elk lampje.',2:'Houd een stukje ingedrukt om het vast te zetten.',
-  4:'Nieuw, bevroren stukjes. Die liggen al goed.',10:'Nieuw, twee stroomkringen. Rond is rood, puntig is groen.'};
+  4:'Nieuw, bevroren stukjes. Die liggen al goed.',10:'Nieuw, twee stroomkringen. Rond is rood, puntig is blauw.'};
 /* ---------- bewaren ---------- */
 const lees=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const schrijf=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -211,44 +211,37 @@ function toon(f,t=0,d=.18,v=.09,type='triangle'){if(!geluid)return;try{
 const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
 /* ---------- tekenen ---------- */
 let G=null;
-const KL=['#ffd84a','#ff6b5e','#6fc8ff','#ff9ad5','#ff5a4e','#b8f05a'];
+const KL=['#ffd84a','#ff6b5e','#6fc8ff','#ff9ad5','#ff5a4e','#58c8ff'];
 const STER='M0-52 14-18 50-15 22 8 31 43 0 24-31 43-22 8-50-15-14-18Z';
 const arm=(m,cl)=>{
   if(m===5)return`<path class="arm ${cl}" d="M0-50V50"/>`;if(m===10)return`<path class="arm ${cl}" d="M-50 0H50"/>`;
   const p={1:[0,-50],2:[50,0],4:[0,50],8:[-50,0]},b=[1,2,4,8].filter(q=>m&q);
   if(b.length===2)return`<path class="arm ${cl}" d="M${p[b[0]]}Q0 0 ${p[b[1]]}"/>`;
   return b.map(q=>`<path class="arm ${cl}" d="M0 0L${p[q]}"/>`).join('')};
-function lagen(){ // de boom bestaat uit etages, elk een gladde kegel met een golvende zoom
-  const r=G.p.rijen,uit=[];
-  for(let a=0,e;a<r.length;a=e+1){e=a;while(e+1<r.length&&r[e+1]>r[e])e++;
-    const b=r[e]*50,Y=e*100,R=[];
-    if(!a)R.push([9,-74]);else R.push([r[a]*50-60,a*100-90]);
-    for(let y=a?a:1;y<=e;y++)R.push([r[y]*50+10,y*100-50]);
-    const L=R.map(q=>[-q[0],q[1]]).reverse(),n=r[e],u=b+20,st=2*u/n;
-    let d='M'+R.map(q=>q.join(' ')).join('L')+`Q${b+30} ${Y+4} ${b+42} ${Y+30}Q${b+52} ${Y+60} ${u} ${Y+58}`;
-    for(let i=0;i<n;i++)d+=`Q${(u-(i+.5)*st).toFixed(1)} ${Y+88} ${(u-(i+1)*st).toFixed(1)} ${Y+58}`;
-    d+=`Q${-b-52} ${Y+60} ${-b-42} ${Y+30}Q${-b-30} ${Y+4} ${L[0].join(' ')}L`+L.slice(1).map(q=>q.join(' ')).join('L')+'Z';
-    uit.push(d)}
-  return uit}
+function tak(w,y){ // één laag takken met ronde lobben, in het midden iets lager zodat de boom rond lijkt
+  const b=w*50,Y=y*100,u=b+60,n=w+1,st=2*u/n,zak=x=>18*(1-(x/u)**2),f=v=>v.toFixed(1),x0=y?b-66:5,cx=y?b-30:26;
+  let d=`M${-x0} ${Y-84}Q0 ${Y-92} ${x0} ${Y-84}Q${cx} ${Y-10} ${u} ${Y+46}Q${u+5} ${Y+56} ${u-8} ${Y+58}`;
+  for(let i=0;i<n;i++){const p=i?u-i*st:u-8,q=i===n-1?-u+8:u-(i+1)*st,k=Math.max(zak(p),zak(q));
+    d+=`C${f(p-st*.12)} ${f(Y+82+k)} ${f(q+st*.12)} ${f(Y+82+k)} ${f(q)} ${f(Y+58+(i===n-1?0:zak(q)))}`}
+  return d+`Q${-u-5} ${Y+56} ${-u} ${Y+46}Q${-cx} ${Y-10} ${-x0} ${Y-84}Z`}
 function boom(){
-  const H=G.p.rijen.length,W=Math.max(...G.p.rijen),g=H*100-60;
-  return`<circle id="halo" cy="${H*50-40}" r="${Math.max(W,H)*72}" fill="url(#hal)"/>
-  <path d="M-32 ${g}H32V${g+116}Q0 ${g+126}-32 ${g+116}Z" fill="#6b3a22"/><path d="M8 ${g}H32V${g+116}Q20 ${g+121} 8 ${g+122}Z" fill="#522b17"/>`
-  +lagen().reverse().map(d=>`<path d="${d}" transform="translate(0 13)" fill="#07402c" stroke="#07402c" stroke-width="14" stroke-linejoin="round"/><path d="${d}" fill="url(#den)" stroke="url(#den)" stroke-width="14" stroke-linejoin="round"/>`).join('')}
-function sneeuw(){ // zachte sneeuwkussens op de onderste helling van elke etage
-  const r=G.p.rijen;let s='';
-  r.forEach((w,y)=>{if(!y||w<=r[y-1]||r[y+1]>w)return;
-    const x0=r[y-1]*50+10,x1=w*50+10,y1=y*100-50;
-    for(const q of[-1,1]){const P=(t,i=0)=>[(q*(x0+(x1-x0)*t-i*.4)).toFixed(0),(y1-100*(1-t)+i).toFixed(0)],bol=(t,i,R)=>{const[x,v]=P(t,i);return`<circle cx="${x}" cy="${v}" r="${R}" stroke="none"/>`};
-      s+=`<path d="M${P(.3).join(' ')}L${P(1.12).join(' ')}" stroke-width="22"/>`+bol(.5,7,14)+bol(.76,10,18)+bol(1.04,9,16)}});
-  return`<g fill="#fff" stroke="#fff" stroke-linecap="round">${s}</g>`}
-function cadeau(x,k){const y=G.p.H*100,c=G.p.duo?['#e8362f','#5f9e1f'][k]:'#f0b51c',d=G.p.duo?['#b9211d','#47790f'][k]:'#cf9408',v=G.p.duo&&k?'var(--b)':'var(--a)';
+  const r=G.p.rijen,H=r.length,W=Math.max(...r),g=H*100-60,L=r.map(tak);let s='',clip='';
+  L.forEach((d,y)=>{clip+=`<clipPath id="k${y}"><path d="${d}"/></clipPath>`});
+  for(let y=H-1;y>=0;y--){const d=L[y],b=r[y]*50,Y=y*100;
+    s+=`<g clip-path="url(#kb)"><path d="${d}" transform="translate(0 15)" fill="#2f7a1c" opacity=".55"/></g><path d="${d}" fill="#4a9a25"/>
+    <g clip-path="url(#k${y})"><path d="${d}" transform="translate(0 -15)" fill="url(#den)" stroke="url(#den)" stroke-width="10"/></g>`;
+    if(r[y+1]>r[y]||y===H-1)s+=`<ellipse cx="${-b-4}" cy="${Y+20}" rx="7" ry="16" transform="rotate(48 ${-b-4} ${Y+20})" fill="#dff7a8" opacity=".85"/>`}
+  return`<defs>${clip}<clipPath id="kb">${L.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>
+  <circle id="halo" cy="${H*50-40}" r="${Math.max(W,H)*72}" fill="url(#hal)"/>
+  <g transform="scale(${G.p.duo?1:.62} 1)"><path d="M-34 ${g}H34L44 ${g+118}Q0 ${g+130}-44 ${g+118}Z" fill="#a9652f" stroke="#12260d" stroke-width="7" stroke-linejoin="round"/><path d="M12 ${g}H31L40 ${g+116}Q28 ${g+121} 15 ${g+122}Z" fill="#7d431c"/></g>
+  <g fill="#12260d" stroke="#12260d" stroke-width="13" stroke-linejoin="round">${L.map(d=>`<path d="${d}"/>`).join('')}</g>`+s}
+function cadeau(x,k){const y=G.p.H*100,c=G.p.duo?['#e8362f','#2f8fd6'][k]:'#f0b51c',d=G.p.duo?['#b9211d','#1f6aa6'][k]:'#cf9408',v=G.p.duo&&k?'var(--b)':'var(--a)';
   return`<g transform="translate(${x*100} ${y})"><path d="M0-50V-12" class="arm o"/><path d="M0-50V-12" style="stroke:${v};stroke-width:11"/>
   <path d="M0-8C-34-40-48-4 0-6C48-4 34-40 0-8Z" fill="#fff6f1" stroke="${d}" stroke-width="4"/>
   <rect x="-46" y="-6" width="92" height="22" rx="4" fill="${c}"/><rect x="-40" y="16" width="80" height="50" rx="3" fill="${c}"/><path d="M14 16H40V63a3 3 0 0 1-3 3H14Z" fill="${d}"/><rect x="-9" y="-6" width="18" height="72" fill="#fff6f1"/></g>`}
 function teken(){
   const{p}=G,W=Math.max(...p.rijen);
-  board.setAttribute('viewBox',`${-W*50-48} -112 ${W*100+96} ${p.H*100+185}`);
+  board.setAttribute('viewBox',`${-W*50-60} -112 ${W*100+120} ${p.H*100+185}`);
   board.setAttribute('preserveAspectRatio','xMidYMax meet');
   board.style.setProperty('--a',p.duo?'#ff5a4e':'#ffd84a');
   let bg='',gl='',wi='',ys='',hi='';
@@ -265,8 +258,8 @@ function teken(){
     wi+=`<g ${t}><g id="w${c.i}"><g class="rot c" id="c${c.i}" style="--k:${k}">${in_}</g></g></g>`;
     ys+=`<g ${t} id="m${c.i}"></g>`;
     hi+=`<g ${t} id="h${c.i}"><rect class="hit" data-i="${c.i}" x="-50" y="-50" width="100" height="100" rx="17" tabindex="0" role="button"/></g>`}
-  board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17694b"/><stop offset="1" stop-color="#0e573d"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
-    +boom()+bg+gl+sneeuw()+p.bron.map(cadeau).join('')+wi+ys+'<g id="los"></g>'+hi;
+  board.innerHTML='<defs>'+KL.map((k,i)=>`<radialGradient id="q${i}"><stop offset=".2" stop-color="${k}" stop-opacity=".85"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`).join('')+'<linearGradient id="den" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9edb4a"/><stop offset=".5" stop-color="#7cc737"/><stop offset="1" stop-color="#55a628"/></linearGradient><radialGradient id="hal"><stop stop-color="#e2465a" stop-opacity=".8"/><stop offset=".55" stop-color="#d23a50" stop-opacity=".45"/><stop offset="1" stop-color="#c22c44" stop-opacity="0"/></radialGradient></defs>'
+    +boom()+'<g clip-path="url(#kb)">'+bg+'</g>'+gl+p.bron.map(cadeau).join('')+wi+'<g clip-path="url(#kb)">'+ys+'</g>'+'<g id="los"></g>'+hi;
   for(const c of p.cel)merk(c);
   toonStand(true)}
 const gezicht=y=>`<g class="face" transform="translate(0 ${y})"><path class="slp" d="M-14-3q4 4 8 0M6-3q4 4 8 0M-3 9h6"/><g class="wake"><path d="M-10-4v2M10-4v2" stroke-width="6"/><path d="M-7 6q7 8 14 0"/></g></g>`;
@@ -297,7 +290,7 @@ function toonStand(stil){
   $('los').innerHTML=s.n===s.tot&&!klaar?s.los.map(q=>`<circle class="loos" cx="${q[0]*100}" cy="${q[1]*100}" r="12"/>`).join(''):'';
   $('nL').textContent=s.n+' van '+s.tot;$('nT').textContent=G.beurten;$('nP').textContent=p.par;
   $('undo').disabled=!G.zet.length;$('hint').disabled=klaar;
-  $('tip').textContent=s.kort?'Kortsluiting! Rood raakt groen.':s.n===s.tot?'Alle lampjes branden, maar er is nog een los eindje.':!G.beurten&&mode==='level'?TIPS[level]||'':G.melding||'';
+  $('tip').textContent=s.kort?'Kortsluiting! Rood raakt blauw.':s.n===s.tot?'Alle lampjes branden, maar er is nog een los eindje.':!G.beurten&&mode==='level'?TIPS[level]||'':G.melding||'';
   if(!stil&&s.kort&&!G.kort)toon(110,0,.25,.07,'sawtooth');
   else if(!stil&&s.n>vorig&&!klaar)toon(PENTA[Math.min(s.n-1,9)],.05,.4,.08);
   G.kort=s.kort;
